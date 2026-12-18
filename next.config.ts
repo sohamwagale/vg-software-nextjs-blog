@@ -42,6 +42,11 @@ const nextConfig: NextConfig = {
         port: "",
       },
       {
+        hostname: "modest-cow-230.convex.cloud",
+        protocol: "https",
+        port: "",
+      },
+      {
         hostname: "lovable-bloodhound-237.convex.cloud",
         protocol: "https",
         port: "",
