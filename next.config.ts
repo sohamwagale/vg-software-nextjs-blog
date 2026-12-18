@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
         port: "3210",
       },
       {
+        hostname: "*",
+        protocol: "https",
+        port: "",
+      },
+      {
         hostname: "images.unsplash.com",
         protocol: "https",
         port: "",
