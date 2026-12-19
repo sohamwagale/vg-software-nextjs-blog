@@ -17,6 +17,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     baseURL: siteUrl,
     trustedOrigins: [
       ...(siteUrl ? [siteUrl] : []),
+      "https://vg-software-nextjs-blog.vercel.app",
       "https://vg-software-nextjs-blog-*.vercel.app",
     ],
     database: authComponent.adapter(ctx),

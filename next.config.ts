@@ -19,17 +19,12 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    dangerouslyAllowLocalIP: true,
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
       {
         hostname: "127.0.0.1",
         protocol: "http",
         port: "3210",
-      },
-      {
-        hostname: "*",
-        protocol: "https",
-        port: "",
       },
       {
         hostname: "images.unsplash.com",
@@ -42,22 +37,7 @@ const nextConfig: NextConfig = {
         port: "",
       },
       {
-        hostname: "grateful-mosquito-699.convex.cloud",
-        protocol: "https",
-        port: "",
-      },
-      {
         hostname: "*.convex.cloud",
-        protocol: "https",
-        port: "",
-      },
-      {
-        hostname: "modest-cow-230.convex.cloud",
-        protocol: "https",
-        port: "",
-      },
-      {
-        hostname: "lovable-bloodhound-237.convex.cloud",
         protocol: "https",
         port: "",
       },
