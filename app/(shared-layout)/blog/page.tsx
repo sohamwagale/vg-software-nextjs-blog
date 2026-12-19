@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
-import Link from "next/link"
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
