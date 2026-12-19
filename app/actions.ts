@@ -1,12 +1,15 @@
 "use server";
 
-import z from "zod";
-import { postSchema } from "./schemas/blog";
+import type z from "zod";
+
 import { fetchMutation } from "convex/nextjs";
-import { api } from "@/convex/_generated/api";
-import { redirect } from "next/navigation";
-import { getToken } from "@/lib/auth-server";
 import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/convex/_generated/api";
+import { getToken } from "@/lib/auth-server";
+
+import { postSchema } from "./schemas/blog";
 
 export async function createBlogAction(values: z.infer<typeof postSchema>) {
   try {
@@ -20,7 +23,7 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
     const imageUrl = await fetchMutation(
       api.posts.generateImageUploadUrl,
       {},
-      { token }
+      { token },
     );
 
     const uploadResult = await fetch(imageUrl, {
@@ -45,9 +48,10 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
         title: parsed.data.title,
         imageStorageId: storageId,
       },
-      { token }
+      { token },
     );
-  } catch {
+  }
+  catch {
     return {
       error: "Failed to create post",
     };

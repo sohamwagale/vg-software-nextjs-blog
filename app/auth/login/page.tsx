@@ -1,5 +1,14 @@
 "use client";
 
+import type z from "zod";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+
 import { loginSchema } from "@/app/schemas/auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,13 +26,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
-import z from "zod";
 
 export default function LoginPage() {
   const [isPending, startTransition] = useTransition();
@@ -103,14 +105,16 @@ export default function LoginPage() {
             />
 
             <Button type="submit" disabled={isPending}>
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>Loading...</span>
-                </>
-              ) : (
-                <span>Login</span>
-              )}
+              {isPending
+                ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>Loading...</span>
+                    </>
+                  )
+                : (
+                    <span>Login</span>
+                  )}
             </Button>
           </FieldGroup>
         </form>

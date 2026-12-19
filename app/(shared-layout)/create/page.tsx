@@ -1,5 +1,12 @@
 "use client";
 
+import type z from "zod";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useTransition } from "react";
+import { Controller, useForm } from "react-hook-form";
+
 import { createBlogAction } from "@/app/actions";
 import { postSchema } from "@/app/schemas/blog";
 import { Button } from "@/components/ui/button";
@@ -18,13 +25,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { zodResolver } from "@hookform/resolvers/zod";
-
-import { Loader2 } from "lucide-react";
-
-import { useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
-import z from "zod";
 
 export default function CreateRoute() {
   const [isPending, startTransition] = useTransition();
@@ -40,8 +40,6 @@ export default function CreateRoute() {
 
   function onSubmit(values: z.infer<typeof postSchema>) {
     startTransition(async () => {
-      console.log("hey this runs on the client side");
-
       await createBlogAction(values);
     });
   }
@@ -124,14 +122,16 @@ export default function CreateRoute() {
               />
 
               <Button disabled={isPending} type="submit">
-                {isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Loading...</span>
-                  </>
-                ) : (
-                  <span>Create Post</span>
-                )}
+                {isPending
+                  ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        <span>Loading...</span>
+                      </>
+                    )
+                  : (
+                      <span>Create Post</span>
+                    )}
               </Button>
             </FieldGroup>
           </form>

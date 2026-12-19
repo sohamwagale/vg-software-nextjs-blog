@@ -1,3 +1,11 @@
+minimumReleaseAgeExcludePrune: true
+
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - undici-types@6.21.0
+
+shellEmulator: true
+
 allowBuilds:
   esbuild: false
   save-exact: true
