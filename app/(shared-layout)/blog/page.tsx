@@ -1,14 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/convex/_generated/api";
+import type { Metadata } from "next";
+
 import { fetchQuery } from "convex/nextjs";
-import { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/convex/_generated/api";
 
 // export const dynamic = "force-static";
 
@@ -16,7 +16,9 @@ export const metadata: Metadata = {
   title: "Blog | Next.js 16 Tutorial",
   description: "Read our latest articles and insights.",
   category: "Web development",
-  authors: [{ name: "Jan marshal" }],
+  authors: [
+    { name: "Jan marshal" },
+  ],
 };
 
 export default function BlogPage() {
@@ -47,15 +49,15 @@ async function LoadBlogList() {
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-      {data?.map((post) => (
+      {data?.map(post => (
 
         <Card key={post._id} className="overflow-hidden p-0">
           <Link href={`/blog/${post._id}`}>
             <div className="group relative h-80 w-full overflow-hidden">
               <Image
                 src={
-                  post.imageUrl ??
-                  "https://images8.alphacoders.com/138/thumb-1920-1383707.jpg"
+                  post.imageUrl
+                  ?? "https://images8.alphacoders.com/138/thumb-1920-1383707.jpg"
                 }
                 alt={post.title}
                 fill
@@ -92,7 +94,7 @@ async function LoadBlogList() {
 function SkeletonLoadingUi() {
   return (
     <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-3">
-      {[...Array(3)].map((_, i) => (
+      {Array.from({ length: 3 }).map((_, i) => (
         <div className="flex flex-col space-y-3" key={i}>
           <Skeleton className="h-48 w-full rounded-xl" />
           <div className="space-y-2 flex flex-col">

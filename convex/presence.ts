@@ -1,7 +1,8 @@
-import { mutation, query } from "./_generated/server";
-import { components } from "./_generated/api";
-import { ConvexError, v } from "convex/values";
 import { Presence } from "@convex-dev/presence";
+import { ConvexError, v } from "convex/values";
+
+import { components } from "./_generated/api";
+import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 
 export const presence = new Presence(components.presence);
@@ -26,7 +27,9 @@ export const heartbeat = mutation({
 });
 
 export const list = query({
-  args: { roomToken: v.string() },
+  args: {
+    roomToken: v.string(),
+  },
   handler: async (ctx, { roomToken }) => {
     // Avoid adding per-user reads so all subscriptions can share same cache.
     const entries = await presence.list(ctx, roomToken);
@@ -43,13 +46,15 @@ export const list = query({
           ...entry,
           name: user.name,
         };
-      })
+      }),
     );
   },
 });
 
 export const disconnect = mutation({
-  args: { sessionToken: v.string() },
+  args: {
+    sessionToken: v.string(),
+  },
   handler: async (ctx, { sessionToken }) => {
     // Can't check auth here because it's called over http from sendBeacon.
     return await presence.disconnect(ctx, sessionToken);

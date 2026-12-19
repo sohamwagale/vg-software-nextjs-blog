@@ -1,24 +1,27 @@
 "use client";
 
-import { Loader2, MessageSquare } from "lucide-react";
-import { Card, CardContent, CardHeader } from "../ui/card";
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { commentSchema } from "@/app/schemas/comment";
-import { Field, FieldError, FieldLabel } from "../ui/field";
-import { Textarea } from "../ui/textarea";
-import { Button } from "../ui/button";
-import { useParams } from "next/navigation";
-import { Id } from "@/convex/_generated/dataModel";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import z from "zod";
-import { toast } from "sonner";
-import { useTransition } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Separator } from "../ui/separator";
+import type { Preloaded } from "convex/react";
+import type z from "zod";
 
-import { Preloaded, usePreloadedQuery } from "convex/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, usePreloadedQuery } from "convex/react";
+import { Loader2, MessageSquare } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useTransition } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import type { Id } from "@/convex/_generated/dataModel";
+
+import { commentSchema } from "@/app/schemas/comment";
+import { api } from "@/convex/_generated/api";
+
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
+import { Card, CardContent, CardHeader } from "../ui/card";
+import { Field, FieldError, FieldLabel } from "../ui/field";
+import { Separator } from "../ui/separator";
+import { Textarea } from "../ui/textarea";
 
 export function CommentSection(props: {
   preloadedComments: Preloaded<typeof api.comments.getCommentsByPostId>;
@@ -42,7 +45,8 @@ export function CommentSection(props: {
         await createComment(data);
         form.reset();
         toast.success("Comment posted");
-      } catch {
+      }
+      catch {
         toast.error("Failed to create post");
       }
     });
@@ -56,7 +60,11 @@ export function CommentSection(props: {
     <Card>
       <CardHeader className="flex flex-row items-center gap-2 border-b">
         <MessageSquare className="size-5" />
-        <h2 className="text-xl font-bold">{data.length} Comments</h2>
+        <h2 className="text-xl font-bold">
+          {data.length}
+          {" "}
+          Comments
+        </h2>
       </CardHeader>
       <CardContent className="space-y-8">
         <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
@@ -79,21 +87,23 @@ export function CommentSection(props: {
           />
 
           <Button type="submit" disabled={isPending}>
-            {isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                <span>Loading...</span>
-              </>
-            ) : (
-              <span>Comment</span>
-            )}
+            {isPending
+              ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Loading...</span>
+                  </>
+                )
+              : (
+                  <span>Comment</span>
+                )}
           </Button>
         </form>
 
         {data?.length > 0 && <Separator />}
 
         <section className="space-y-6">
-          {data?.map((comment) => (
+          {data?.map(comment => (
             <div key={comment._id} className="flex gap-4">
               <Avatar className="size-10 shrink-0">
                 <AvatarImage
@@ -109,7 +119,7 @@ export function CommentSection(props: {
                   <p className="font-semibold text-sm">{comment.authorName}</p>
                   <p className="text-muted-foreground text-xs">
                     {new Date(comment._creationTime).toLocaleDateString(
-                      "en-US"
+                      "en-US",
                     )}
                   </p>
                 </div>

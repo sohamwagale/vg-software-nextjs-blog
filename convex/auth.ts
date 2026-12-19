@@ -1,9 +1,13 @@
-import { createClient, type GenericCtx } from "@convex-dev/better-auth";
+import type { GenericCtx } from "@convex-dev/better-auth";
+
+import { createClient } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
-import { components } from "./_generated/api";
-import { DataModel } from "./_generated/dataModel";
-import { query } from "./_generated/server";
 import { betterAuth } from "better-auth/minimal";
+
+import type { DataModel } from "./_generated/dataModel";
+
+import { components } from "./_generated/api";
+import { query } from "./_generated/server";
 import authConfig from "./auth.config";
 
 const siteUrl = process.env.SITE_URL!;
@@ -12,11 +16,13 @@ const siteUrl = process.env.SITE_URL!;
 // as well as helper methods for general use.
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
-export const createAuth = (ctx: GenericCtx<DataModel>) => {
+export function createAuth(ctx: GenericCtx<DataModel>) {
   return betterAuth({
     baseURL: siteUrl,
     trustedOrigins: [
-      ...(siteUrl ? [siteUrl] : []),
+      ...(siteUrl
+        ? [siteUrl]
+        : []),
       "https://vg-software-nextjs-blog.vercel.app",
       "https://vg-software-nextjs-blog-*.vercel.app",
     ],
@@ -30,7 +36,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
       // The Convex plugin is required for Convex compatibility
       convex({ authConfig }),
     ],
-  })
+  });
 }
 
 // Example function for getting the current user

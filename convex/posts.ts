@@ -1,7 +1,9 @@
-import { mutation, query } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
+
+import type { Doc } from "./_generated/dataModel";
+
+import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { Doc } from "./_generated/dataModel";
 
 export const createPost = mutation({
   args: {
@@ -34,8 +36,8 @@ export const getPosts = query({
 
     return await Promise.all(
       posts.map(async (post) => {
-        const resolvedImageUrl =
-          post.imageStorageId !== undefined
+        const resolvedImageUrl
+          = post.imageStorageId !== undefined
             ? await ctx.storage.getUrl(post.imageStorageId)
             : null;
 
@@ -43,7 +45,7 @@ export const getPosts = query({
           ...post,
           imageUrl: resolvedImageUrl,
         };
-      })
+      }),
     );
   },
 });
@@ -72,8 +74,8 @@ export const getPostById = query({
       return null;
     }
 
-    const resolvedImageUrl =
-      post?.imageStorageId !== undefined
+    const resolvedImageUrl
+      = post?.imageStorageId !== undefined
         ? await ctx.storage.getUrl(post.imageStorageId)
         : null;
 
@@ -84,11 +86,11 @@ export const getPostById = query({
   },
 });
 
-interface searchResultTypes {
+type searchResultTypes = {
   _id: string;
   title: string;
   body: string;
-}
+};
 
 export const searchPosts = query({
   args: {
@@ -104,7 +106,8 @@ export const searchPosts = query({
 
     const pushDocs = async (docs: Array<Doc<"posts">>) => {
       for (const doc of docs) {
-        if (seen.has(doc._id)) continue;
+        if (seen.has(doc._id))
+          continue;
 
         seen.add(doc._id);
         results.push({
@@ -112,13 +115,14 @@ export const searchPosts = query({
           title: doc.title,
           body: doc.body,
         });
-        if (results.length >= limit) break;
+        if (results.length >= limit)
+          break;
       }
     };
 
     const titleMatches = await ctx.db
       .query("posts")
-      .withSearchIndex("search_title", (q) => q.search("title", args.term))
+      .withSearchIndex("search_title", q => q.search("title", args.term))
       .take(limit);
 
     await pushDocs(titleMatches);
@@ -126,7 +130,7 @@ export const searchPosts = query({
     if (results.length < limit) {
       const bodyMatches = await ctx.db
         .query("posts")
-        .withSearchIndex("search_body", (q) => q.search("body", args.term))
+        .withSearchIndex("search_body", q => q.search("body", args.term))
         .take(limit);
 
       await pushDocs(bodyMatches);
