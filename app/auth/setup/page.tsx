@@ -1,5 +1,7 @@
 "use client";
 
+import type z from "zod";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "convex/react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
@@ -8,7 +10,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type z from "zod";
 
 import { setupAccountSchema } from "@/app/schemas/account";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -28,7 +29,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { authClient } from "@/lib/auth-client";
 
 function SetupAccountContent() {
@@ -118,9 +118,12 @@ function SetupAccountContent() {
             },
           },
         });
-      } catch (err) {
+      }
+      catch (err) {
         const message
-          = err instanceof Error ? err.message : "Failed to complete account setup";
+          = err instanceof Error
+            ? err.message
+            : "Failed to complete account setup";
         toast.error(message);
       }
     });
@@ -284,14 +287,16 @@ function SetupAccountContent() {
             </Field>
 
             <Button type="submit" disabled={isPending}>
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>Creating account...</span>
-                </>
-              ) : (
-                <span>Finish Setup</span>
-              )}
+              {isPending
+                ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>Creating account...</span>
+                    </>
+                  )
+                : (
+                    <span>Finish Setup</span>
+                  )}
             </Button>
           </FieldGroup>
         </form>

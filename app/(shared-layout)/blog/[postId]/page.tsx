@@ -1,16 +1,19 @@
+import type { Metadata } from "next";
+
 import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { ArrowLeft } from "lucide-react";
-import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
+
+import type { Id } from "@/convex/_generated/dataModel";
+
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CommentSection } from "@/components/web/comments-section";
 import { PostPresence } from "@/components/web/post-presence";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { getToken } from "@/lib/auth-server";
 
 type PostIdRouteProps = {
@@ -42,7 +45,9 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.body,
-    authors: [{ name: post.authorName ?? "NextPro Author" }],
+    authors: [
+      { name: post.authorName ?? "NextPro Author" },
+    ],
   };
 }
 
@@ -52,11 +57,15 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
   const token = await getToken();
 
   const [post, preloadedComments, userId] = await Promise.all([
-    fetchQuery(api.posts.getPostById, { postId }, token ? { token } : undefined),
+    fetchQuery(api.posts.getPostById, { postId }, token
+      ? { token }
+      : undefined),
     preloadQuery(api.comments.getCommentsByPostId, {
       postId,
     }),
-    token ? fetchQuery(api.presence.getUserId, {}, { token }) : Promise.resolve(null),
+    token
+      ? fetchQuery(api.presence.getUserId, {}, { token })
+      : Promise.resolve(null),
   ]);
 
   if (!post) {
@@ -106,7 +115,10 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
             {" "}
             and is not visible to the public.
           </span>
-          <Badge variant={post.status === "pending" ? "warning" : "destructive"}>
+          <Badge variant={post.status === "pending"
+            ? "warning"
+            : "destructive"}
+          >
             {post.status}
           </Badge>
         </div>

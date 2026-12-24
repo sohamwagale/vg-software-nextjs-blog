@@ -1,5 +1,7 @@
 "use client";
 
+import type z from "zod";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useConvexAuth, useQuery } from "convex/react";
 import { Loader2, Lock } from "lucide-react";
@@ -7,7 +9,6 @@ import Link from "next/link";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type z from "zod";
 
 import { createBlogAction } from "@/app/actions";
 import { postSchema } from "@/app/schemas/blog";
@@ -34,7 +35,9 @@ export default function CreateRoute() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const profile = useQuery(
     api.users.getMyProfile,
-    isAuthenticated ? {} : "skip",
+    isAuthenticated
+      ? {}
+      : "skip",
   );
   const imageSettings = useQuery(api.settings.getImageSettings, {});
 
@@ -205,14 +208,16 @@ export default function CreateRoute() {
               />
 
               <Button disabled={isPending} type="submit">
-                {isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <span>{isAdmin ? "Publish Post" : "Submit for Review"}</span>
-                )}
+                {isPending
+                  ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        <span>Submitting...</span>
+                      </>
+                    )
+                  : (
+                      <span>{isAdmin ? "Publish Post" : "Submit for Review"}</span>
+                    )}
               </Button>
             </FieldGroup>
           </form>

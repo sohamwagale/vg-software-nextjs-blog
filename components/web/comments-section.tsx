@@ -1,7 +1,9 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import type { Preloaded } from "convex/react";
+import type z from "zod";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useConvexAuth, useMutation, usePreloadedQuery, useQuery } from "convex/react";
 import { Loader2, Lock, MessageSquare, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -9,10 +11,11 @@ import { useParams } from "next/navigation";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type z from "zod";
+
+import type { Id } from "@/convex/_generated/dataModel";
+
 import { commentSchema } from "@/app/schemas/comment";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button, buttonVariants } from "../ui/button";
@@ -29,7 +32,9 @@ export function CommentSection(props: {
   const data = usePreloadedQuery(props.preloadedComments);
   const profile = useQuery(
     api.users.getMyProfile,
-    isAuthenticated ? {} : "skip",
+    isAuthenticated
+      ? {}
+      : "skip",
   );
   const [isPending, startTransition] = useTransition();
 
@@ -50,9 +55,12 @@ export function CommentSection(props: {
         await createComment(values);
         form.reset();
         toast.success("Comment posted");
-      } catch (err) {
+      }
+      catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Failed to post comment",
+          err instanceof Error
+            ? err.message
+            : "Failed to post comment",
         );
       }
     });
@@ -62,9 +70,12 @@ export function CommentSection(props: {
     try {
       await deleteComment({ commentId });
       toast.success("Comment deleted");
-    } catch (err) {
+    }
+    catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete comment",
+        err instanceof Error
+          ? err.message
+          : "Failed to delete comment",
       );
     }
   }
@@ -89,69 +100,79 @@ export function CommentSection(props: {
         </h2>
       </CardHeader>
       <CardContent className="space-y-8">
-        {isLoading ? null : !isAuthenticated ? (
-          <div className="flex flex-col items-center justify-between gap-4 rounded-lg border border-dashed bg-muted/40 p-5 sm:flex-row">
-            <div className="flex items-center gap-3">
-              <Lock className="size-5 shrink-0 text-muted-foreground" />
-              <div className="text-sm">
-                <p className="font-medium">Want to join the discussion?</p>
-                <p className="text-muted-foreground">
-                  Sign in or request an account to comment on this post.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link className={buttonVariants({ size: "sm" })} href="/request-account">
-                Request an Account
-              </Link>
-              <Link
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-                href="/auth/login"
-              >
-                Login
-              </Link>
-            </div>
-          </div>
-        ) : profile?.isSuspended ? (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-            Your account is suspended and cannot post comments.
-          </div>
-        ) : !canComment ? (
-          <div className="rounded-lg border border-dashed bg-muted/40 p-4 text-sm text-muted-foreground">
-            Commenting has been disabled for your account by an admin.
-          </div>
-        ) : (
-          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-            <Controller
-              name="body"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel>Your Comment</FieldLabel>
-                  <Textarea
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Share your thoughts"
-                    {...field}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+        {isLoading
+          ? null
+          : !isAuthenticated
+              ? (
+                  <div className="flex flex-col items-center justify-between gap-4 rounded-lg border border-dashed bg-muted/40 p-5 sm:flex-row">
+                    <div className="flex items-center gap-3">
+                      <Lock className="size-5 shrink-0 text-muted-foreground" />
+                      <div className="text-sm">
+                        <p className="font-medium">Want to join the discussion?</p>
+                        <p className="text-muted-foreground">
+                          Sign in or request an account to comment on this post.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Link className={buttonVariants({ size: "sm" })} href="/request-account">
+                        Request an Account
+                      </Link>
+                      <Link
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                        href="/auth/login"
+                      >
+                        Login
+                      </Link>
+                    </div>
+                  </div>
+                )
+              : profile?.isSuspended
+                ? (
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+                      Your account is suspended and cannot post comments.
+                    </div>
+                  )
+                : !canComment
+                    ? (
+                        <div className="rounded-lg border border-dashed bg-muted/40 p-4 text-sm text-muted-foreground">
+                          Commenting has been disabled for your account by an admin.
+                        </div>
+                      )
+                    : (
+                        <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+                          <Controller
+                            name="body"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field>
+                                <FieldLabel>Your Comment</FieldLabel>
+                                <Textarea
+                                  aria-invalid={fieldState.invalid}
+                                  placeholder="Share your thoughts"
+                                  {...field}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-            <Button type="submit" disabled={isPending}>
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>Posting...</span>
-                </>
-              ) : (
-                <span>Comment</span>
-              )}
-            </Button>
-          </form>
-        )}
+                          <Button type="submit" disabled={isPending}>
+                            {isPending
+                              ? (
+                                  <>
+                                    <Loader2 className="size-4 animate-spin" />
+                                    <span>Posting...</span>
+                                  </>
+                                )
+                              : (
+                                  <span>Comment</span>
+                                )}
+                          </Button>
+                        </form>
+                      )}
 
         {data.length > 0 && <Separator />}
 

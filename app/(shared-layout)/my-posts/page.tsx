@@ -15,6 +15,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
+import type { Id } from "@/convex/_generated/dataModel";
+
 import { revalidateBlogCache } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -30,7 +32,6 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 
 type PostStatusFilter = "all" | "pending" | "published" | "discarded";
 
@@ -56,11 +57,17 @@ function MyPostsContent() {
   const submitted = searchParams.get("submitted") === "1";
 
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const profile = useQuery(api.users.getMyProfile, isAuthenticated ? {} : "skip");
-  const posts = useQuery(api.posts.getMyPosts, isAuthenticated ? {} : "skip");
+  const profile = useQuery(api.users.getMyProfile, isAuthenticated
+    ? {}
+    : "skip");
+  const posts = useQuery(api.posts.getMyPosts, isAuthenticated
+    ? {}
+    : "skip");
   const notifications = useQuery(
     api.notifications.getMyNotifications,
-    isAuthenticated ? { limit: 20 } : "skip",
+    isAuthenticated
+      ? { limit: 20 }
+      : "skip",
   );
 
   const updateOwnPost = useMutation(api.posts.updateOwnPost);
@@ -107,7 +114,9 @@ function MyPostsContent() {
 
   const allPosts = posts ?? [];
   const filteredPosts
-    = filter === "all" ? allPosts : allPosts.filter(p => p.status === filter);
+    = filter === "all"
+      ? allPosts
+      : allPosts.filter(p => p.status === filter);
   const canEdit = Boolean(profile?.isAdmin) || (profile?.canEditOwnPost ?? true);
   const canDelete = Boolean(profile?.isAdmin) || (profile?.canDeleteOwnPost ?? true);
   const canCreate = Boolean(profile?.isAdmin) || (profile?.canCreatePost ?? true);
@@ -137,9 +146,13 @@ function MyPostsContent() {
           : "Post updated",
       );
       setEditing(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update post");
-    } finally {
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to update post");
+    }
+    finally {
       setSaving(false);
     }
   }
@@ -149,8 +162,11 @@ function MyPostsContent() {
       await deleteOwnPost({ postId });
       await revalidateBlogCache();
       toast.success("Post deleted");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete post");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to delete post");
     }
   }
 
@@ -179,7 +195,12 @@ function MyPostsContent() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        {(["all", "pending", "published", "discarded"] as const).map((status) => {
+        {([
+          "all",
+          "pending",
+          "published",
+          "discarded",
+        ] as const).map((status) => {
           const count
             = status === "all"
               ? allPosts.length
@@ -187,7 +208,9 @@ function MyPostsContent() {
           return (
             <Button
               key={status}
-              variant={filter === status ? "default" : "outline"}
+              variant={filter === status
+                ? "default"
+                : "outline"}
               size="sm"
               onClick={() => setFilter(status)}
               className="capitalize"
@@ -204,82 +227,88 @@ function MyPostsContent() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          {posts === undefined ? (
-            <Card>
-              <CardContent className="flex justify-center py-12 text-muted-foreground">
-                <Loader2 className="size-5 animate-spin" />
-              </CardContent>
-            </Card>
-          ) : filteredPosts.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                No posts found in this view.
-              </CardContent>
-            </Card>
-          ) : (
-            filteredPosts.map(post => (
-              <Card key={post._id}>
-                <CardHeader className="space-y-2">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <CardTitle className="text-xl">{post.title}</CardTitle>
-                      <CardDescription>
-                        Created
-                        {" "}
-                        {new Date(post._creationTime).toLocaleDateString("en-US")}
-                      </CardDescription>
-                    </div>
-                    <StatusBadge status={post.status} />
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="line-clamp-3 text-sm text-muted-foreground">
-                    {post.body}
-                  </p>
+          {posts === undefined
+            ? (
+                <Card>
+                  <CardContent className="flex justify-center py-12 text-muted-foreground">
+                    <Loader2 className="size-5 animate-spin" />
+                  </CardContent>
+                </Card>
+              )
+            : filteredPosts.length === 0
+              ? (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No posts found in this view.
+                    </CardContent>
+                  </Card>
+                )
+              : (
+                  filteredPosts.map(post => (
+                    <Card key={post._id}>
+                      <CardHeader className="space-y-2">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="space-y-1">
+                            <CardTitle className="text-xl">{post.title}</CardTitle>
+                            <CardDescription>
+                              Created
+                              {" "}
+                              {new Date(post._creationTime).toLocaleDateString("en-US")}
+                            </CardDescription>
+                          </div>
+                          <StatusBadge status={post.status} />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <p className="line-clamp-3 text-sm text-muted-foreground">
+                          {post.body}
+                        </p>
 
-                  {post.status === "discarded" && post.rejectionNote && (
-                    <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                      <strong>Admin note:</strong>
-                      {" "}
-                      {post.rejectionNote}
-                    </div>
-                  )}
+                        {post.status === "discarded" && post.rejectionNote && (
+                          <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                            <strong>Admin note:</strong>
+                            {" "}
+                            {post.rejectionNote}
+                          </div>
+                        )}
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                      href={`/blog/${post._id}`}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      View
-                    </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            className={buttonVariants({ variant: "outline", size: "sm" })}
+                            href={`/blog/${post._id}`}
+                          >
+                            <ExternalLink className="size-3.5" />
+                            View
+                          </Link>
 
-                    {canEdit && !profile?.isSuspended && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openEditDialog(post)}
-                      >
-                        <Pencil className="size-3.5" />
-                        {post.status === "discarded" ? "Edit & Resubmit" : "Edit"}
-                      </Button>
-                    )}
+                          {canEdit && !profile?.isSuspended && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEditDialog(post)}
+                            >
+                              <Pencil className="size-3.5" />
+                              {post.status === "discarded"
+                                ? "Edit & Resubmit"
+                                : "Edit"}
+                            </Button>
+                          )}
 
-                    {canDelete && !profile?.isSuspended && (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => void handleDelete(post._id)}
-                      >
-                        <Trash2 className="size-3.5" />
-                        Delete
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
+                          {canDelete && !profile?.isSuspended && (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => void handleDelete(post._id)}
+                            >
+                              <Trash2 className="size-3.5" />
+                              Delete
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
         </div>
 
         <div>
@@ -301,32 +330,36 @@ function MyPostsContent() {
               )}
             </CardHeader>
             <CardContent className="space-y-3">
-              {notifications === undefined ? (
-                <p className="text-sm text-muted-foreground">Loading...</p>
-              ) : notifications.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No notifications yet.</p>
-              ) : (
-                notifications.map(n => (
-                  <button
-                    key={n._id}
-                    type="button"
-                    onClick={() => {
-                      if (!n.read) {
-                        void markAsRead({ notificationId: n._id });
-                      }
-                    }}
-                    className={`w-full rounded-lg border p-3 text-left text-sm transition-colors ${
-                      n.read ? "bg-card" : "border-primary/40 bg-primary/5"
-                    }`}
-                  >
-                    <p className="font-medium">{n.title}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{n.message}</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground/80">
-                      {new Date(n.createdAt).toLocaleString("en-US")}
-                    </p>
-                  </button>
-                ))
-              )}
+              {notifications === undefined
+                ? (
+                    <p className="text-sm text-muted-foreground">Loading...</p>
+                  )
+                : notifications.length === 0
+                  ? (
+                      <p className="text-sm text-muted-foreground">No notifications yet.</p>
+                    )
+                  : (
+                      notifications.map(n => (
+                        <button
+                          key={n._id}
+                          type="button"
+                          onClick={() => {
+                            if (!n.read) {
+                              void markAsRead({ notificationId: n._id });
+                            }
+                          }}
+                          className={`w-full rounded-lg border p-3 text-left text-sm transition-colors ${
+                            n.read ? "bg-card" : "border-primary/40 bg-primary/5"
+                          }`}
+                        >
+                          <p className="font-medium">{n.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{n.message}</p>
+                          <p className="mt-1 text-[11px] text-muted-foreground/80">
+                            {new Date(n.createdAt).toLocaleString("en-US")}
+                          </p>
+                        </button>
+                      ))
+                    )}
             </CardContent>
           </Card>
         </div>
@@ -335,7 +368,9 @@ function MyPostsContent() {
       <Dialog
         open={Boolean(editing)}
         onOpenChange={open => !open && setEditing(null)}
-        title={editing?.status === "discarded" ? "Edit & Resubmit Post" : "Edit Post"}
+        title={editing?.status === "discarded"
+          ? "Edit & Resubmit Post"
+          : "Edit Post"}
         description={
           profile?.isAdmin
             ? "As an admin, saving preserves the current status."
@@ -366,7 +401,9 @@ function MyPostsContent() {
             </Button>
             <Button disabled={saving} onClick={() => void handleSaveEdit()}>
               {saving && <Loader2 className="size-4 animate-spin" />}
-              {editing?.status === "discarded" ? "Resubmit for Review" : "Save Changes"}
+              {editing?.status === "discarded"
+                ? "Resubmit for Review"
+                : "Save Changes"}
             </Button>
           </div>
         </div>

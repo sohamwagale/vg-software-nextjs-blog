@@ -23,7 +23,9 @@ export function Navbar() {
 
   const profile = useQuery(
     api.users.getMyProfile,
-    isAuthenticated ? {} : "skip",
+    isAuthenticated
+      ? {}
+      : "skip",
   );
 
   useEffect(() => {
@@ -89,40 +91,44 @@ export function Navbar() {
         <div className="mr-2 hidden md:block">
           <SearchInput />
         </div>
-        {isLoading ? null : isAuthenticated ? (
-          <>
-            <NotificationsBell />
-            <Button
-              variant="outline"
-              onClick={() =>
-                authClient.signOut({
-                  fetchOptions: {
-                    onSuccess: () => {
-                      toast.success("Logged out successfully");
-                      router.push("/");
-                    },
-                    onError: (error) => {
-                      toast.error(error.error.message);
-                    },
-                  },
-                })}
-            >
-              Logout
-            </Button>
-          </>
-        ) : (
-          <>
-            <Link className={buttonVariants()} href="/request-account">
-              Request an Account
-            </Link>
-            <Link
-              className={buttonVariants({ variant: "outline" })}
-              href="/auth/login"
-            >
-              Login
-            </Link>
-          </>
-        )}
+        {isLoading
+          ? null
+          : isAuthenticated
+            ? (
+                <>
+                  <NotificationsBell />
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      authClient.signOut({
+                        fetchOptions: {
+                          onSuccess: () => {
+                            toast.success("Logged out successfully");
+                            router.push("/");
+                          },
+                          onError: (error) => {
+                            toast.error(error.error.message);
+                          },
+                        },
+                      })}
+                  >
+                    Logout
+                  </Button>
+                </>
+              )
+            : (
+                <>
+                  <Link className={buttonVariants()} href="/request-account">
+                    Request an Account
+                  </Link>
+                  <Link
+                    className={buttonVariants({ variant: "outline" })}
+                    href="/auth/login"
+                  >
+                    Login
+                  </Link>
+                </>
+              )}
         <ThemeToggle />
       </div>
     </nav>

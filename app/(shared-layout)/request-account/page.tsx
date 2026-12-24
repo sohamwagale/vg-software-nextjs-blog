@@ -1,5 +1,7 @@
 "use client";
 
+import type z from "zod";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "convex/react";
 import { CheckCircle2, Loader2 } from "lucide-react";
@@ -7,7 +9,6 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type z from "zod";
 
 import { accountRequestSchema } from "@/app/schemas/account";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -52,9 +53,12 @@ export default function RequestAccountPage() {
         });
         setSubmittedEmail(values.email);
         toast.success("Account request submitted");
-      } catch (err) {
+      }
+      catch (err) {
         const message
-          = err instanceof Error ? err.message : "Failed to submit account request";
+          = err instanceof Error
+            ? err.message
+            : "Failed to submit account request";
         toast.error(message);
       }
     });
@@ -166,14 +170,16 @@ export default function RequestAccountPage() {
               />
 
               <Button disabled={isPending} type="submit">
-                {isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <span>Submit Request</span>
-                )}
+                {isPending
+                  ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        <span>Submitting...</span>
+                      </>
+                    )
+                  : (
+                      <span>Submit Request</span>
+                    )}
               </Button>
             </FieldGroup>
           </form>

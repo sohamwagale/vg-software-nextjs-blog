@@ -20,10 +20,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { revalidateBlogCache } from "@/app/actions";
 import type { CreateUserPrefill } from "@/components/web/admin-create-user-dialog";
-import { AdminCreateUserDialog } from "@/components/web/admin-create-user-dialog";
-import { AdminImageSettings } from "@/components/web/admin-image-settings";
+import type { Id } from "@/convex/_generated/dataModel";
+
+import { revalidateBlogCache } from "@/app/actions";
 import { EXPIRY_OPTIONS } from "@/app/schemas/account";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,8 +39,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { AdminCreateUserDialog } from "@/components/web/admin-create-user-dialog";
+import { AdminImageSettings } from "@/components/web/admin-image-settings";
 import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 
 type AdminTab = "requests" | "pending" | "posts" | "users" | "settings";
 
@@ -92,7 +93,9 @@ function PostStatusBadge({ status }: { status: "pending" | "published" | "discar
 
 export default function AdminDashboardPage() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const profile = useQuery(api.users.getMyProfile, isAuthenticated ? {} : "skip");
+  const profile = useQuery(api.users.getMyProfile, isAuthenticated
+    ? {}
+    : "skip");
   const isAdmin = Boolean(profile?.isAdmin);
 
   const [tab, setTab] = useState<AdminTab>("requests");
@@ -100,15 +103,21 @@ export default function AdminDashboardPage() {
   // Queries (skipped unless admin)
   const requests = useQuery(
     api.accountRequests.listAccountRequests,
-    isAdmin ? {} : "skip",
+    isAdmin
+      ? {}
+      : "skip",
   );
   const allPosts = useQuery(
     api.posts.getAllPostsForAdmin,
-    isAdmin ? {} : "skip",
+    isAdmin
+      ? {}
+      : "skip",
   );
   const users = useQuery(
     api.users.listUsersForAdmin,
-    isAdmin ? {} : "skip",
+    isAdmin
+      ? {}
+      : "skip",
   );
 
   // Mutations
@@ -201,9 +210,13 @@ export default function AdminDashboardPage() {
       const fullUrl = `${window.location.origin}${result.setupPath}`;
       setGeneratedSetupUrl(fullUrl);
       toast.success(`Invite created & emailed to ${result.email}`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to approve request");
-    } finally {
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to approve request");
+    }
+    finally {
       setSubmitting(false);
     }
   }
@@ -212,8 +225,11 @@ export default function AdminDashboardPage() {
     try {
       await rejectRequest({ requestId });
       toast.success("Account request rejected");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to reject request");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to reject request");
     }
   }
 
@@ -222,8 +238,11 @@ export default function AdminDashboardPage() {
       await approvePost({ postId });
       await revalidateBlogCache();
       toast.success("Post approved and published");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to approve post");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to approve post");
     }
   }
 
@@ -241,9 +260,13 @@ export default function AdminDashboardPage() {
       toast.success("Post discarded and creator notified");
       setDiscardTarget(null);
       setDiscardNote("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to discard post");
-    } finally {
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to discard post");
+    }
+    finally {
       setSubmitting(false);
     }
   }
@@ -270,9 +293,13 @@ export default function AdminDashboardPage() {
       await revalidateBlogCache();
       toast.success("Post updated");
       setEditTarget(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update post");
-    } finally {
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to update post");
+    }
+    finally {
       setSubmitting(false);
     }
   }
@@ -282,8 +309,11 @@ export default function AdminDashboardPage() {
       await adminDeletePost({ postId });
       await revalidateBlogCache();
       toast.success("Post deleted");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete post");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to delete post");
     }
   }
 
@@ -301,14 +331,25 @@ export default function AdminDashboardPage() {
     try {
       await updatePermissions({
         userId: user.userId,
-        canCreatePost: key === "canCreatePost" ? value : user.canCreatePost,
-        canComment: key === "canComment" ? value : user.canComment,
-        canEditOwnPost: key === "canEditOwnPost" ? value : user.canEditOwnPost,
-        canDeleteOwnPost: key === "canDeleteOwnPost" ? value : user.canDeleteOwnPost,
+        canCreatePost: key === "canCreatePost"
+          ? value
+          : user.canCreatePost,
+        canComment: key === "canComment"
+          ? value
+          : user.canComment,
+        canEditOwnPost: key === "canEditOwnPost"
+          ? value
+          : user.canEditOwnPost,
+        canDeleteOwnPost: key === "canDeleteOwnPost"
+          ? value
+          : user.canDeleteOwnPost,
       });
       toast.success("Permission updated");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update permission");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to update permission");
     }
   }
 
@@ -316,8 +357,11 @@ export default function AdminDashboardPage() {
     try {
       await toggleSuspension({ userId, isSuspended: nextSuspended });
       toast.success(nextSuspended ? "User suspended" : "User reactivated");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update user status");
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to update user status");
     }
   }
 
@@ -338,9 +382,13 @@ export default function AdminDashboardPage() {
           : "User deleted; published posts kept as Deleted User",
       );
       setDeleteTarget(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete user");
-    } finally {
+    }
+    catch (err) {
+      toast.error(err instanceof Error
+        ? err.message
+        : "Failed to delete user");
+    }
+    finally {
       setSubmitting(false);
     }
   }
@@ -385,7 +433,9 @@ export default function AdminDashboardPage() {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b pb-3">
         <Button
-          variant={tab === "requests" ? "default" : "ghost"}
+          variant={tab === "requests"
+            ? "default"
+            : "ghost"}
           size="sm"
           onClick={() => setTab("requests")}
         >
@@ -395,7 +445,9 @@ export default function AdminDashboardPage() {
           )
         </Button>
         <Button
-          variant={tab === "pending" ? "default" : "ghost"}
+          variant={tab === "pending"
+            ? "default"
+            : "ghost"}
           size="sm"
           onClick={() => setTab("pending")}
         >
@@ -405,7 +457,9 @@ export default function AdminDashboardPage() {
           )
         </Button>
         <Button
-          variant={tab === "posts" ? "default" : "ghost"}
+          variant={tab === "posts"
+            ? "default"
+            : "ghost"}
           size="sm"
           onClick={() => setTab("posts")}
         >
@@ -415,7 +469,9 @@ export default function AdminDashboardPage() {
           )
         </Button>
         <Button
-          variant={tab === "users" ? "default" : "ghost"}
+          variant={tab === "users"
+            ? "default"
+            : "ghost"}
           size="sm"
           onClick={() => setTab("users")}
         >
@@ -425,7 +481,9 @@ export default function AdminDashboardPage() {
           )
         </Button>
         <Button
-          variant={tab === "settings" ? "default" : "ghost"}
+          variant={tab === "settings"
+            ? "default"
+            : "ghost"}
           size="sm"
           onClick={() => setTab("settings")}
         >
@@ -440,259 +498,277 @@ export default function AdminDashboardPage() {
       {/* Tab: Account Requests */}
       {tab === "requests" && (
         <div className="space-y-4">
-          {requests === undefined ? (
-            <div className="flex justify-center py-12 text-muted-foreground">
-              <Loader2 className="size-5 animate-spin" />
-            </div>
-          ) : requests.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                No account requests yet.
-              </CardContent>
-            </Card>
-          ) : (
-            requests.map((req) => {
-              const invite = req.latestInvite;
-              const isInviteUsed = Boolean(invite?.usedAt);
-              return (
-                <Card key={req._id}>
-                  <CardHeader>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <CardTitle className="text-lg">
-                          {req.name ? `${req.name} (${req.email})` : req.email}
-                        </CardTitle>
-                        <CardDescription>
-                          Requested on
-                          {" "}
-                          {new Date(req.createdAt).toLocaleString("en-US")}
-                        </CardDescription>
-                      </div>
-                      <Badge
-                        variant={
-                          req.status === "approved"
-                            ? "success"
-                            : req.status === "rejected"
-                              ? "destructive"
-                              : "warning"
-                        }
-                      >
-                        {req.status}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {req.note && (
-                      <p className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-                        {req.note}
-                      </p>
-                    )}
+          {requests === undefined
+            ? (
+                <div className="flex justify-center py-12 text-muted-foreground">
+                  <Loader2 className="size-5 animate-spin" />
+                </div>
+              )
+            : requests.length === 0
+              ? (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No account requests yet.
+                    </CardContent>
+                  </Card>
+                )
+              : (
+                  requests.map((req) => {
+                    const invite = req.latestInvite;
+                    const isInviteUsed = Boolean(invite?.usedAt);
+                    return (
+                      <Card key={req._id}>
+                        <CardHeader>
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1">
+                              <CardTitle className="text-lg">
+                                {req.name
+                                  ? `${req.name} (${req.email})`
+                                  : req.email}
+                              </CardTitle>
+                              <CardDescription>
+                                Requested on
+                                {" "}
+                                {new Date(req.createdAt).toLocaleString("en-US")}
+                              </CardDescription>
+                            </div>
+                            <Badge
+                              variant={
+                                req.status === "approved"
+                                  ? "success"
+                                  : req.status === "rejected"
+                                    ? "destructive"
+                                    : "warning"
+                              }
+                            >
+                              {req.status}
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {req.note && (
+                            <p className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                              {req.note}
+                            </p>
+                          )}
 
-                    {invite && (
-                      <p className="text-xs text-muted-foreground">
-                        {isInviteUsed
-                          ? `Setup completed on ${new Date(invite.usedAt!).toLocaleString("en-US")}`
-                          : `Latest invite expires: ${new Date(invite.expiresAt).toLocaleString("en-US")}`}
-                      </p>
-                    )}
+                          {invite && (
+                            <p className="text-xs text-muted-foreground">
+                              {isInviteUsed
+                                ? `Setup completed on ${new Date(invite.usedAt!).toLocaleString("en-US")}`
+                                : `Latest invite expires: ${new Date(invite.expiresAt).toLocaleString("en-US")}`}
+                            </p>
+                          )}
 
-                    <div className="flex flex-wrap gap-2">
-                      {req.status === "pending" && (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setCreateUserPrefill({
-                              email: req.email,
-                              name: req.name,
-                              requestId: req._id,
-                            });
-                            setCreateUserOpen(true);
-                          }}
-                        >
-                          <UserPlus className="size-3.5" />
-                          Create Setup Link
-                        </Button>
-                      )}
-                      {!isInviteUsed && (
-                        <Button
-                          variant={req.status === "pending" ? "outline" : "default"}
-                          size="sm"
-                          onClick={() => openApproveDialog(req)}
-                        >
-                          <Check className="size-3.5" />
-                          {req.status === "approved" ? "Resend Setup Link" : "Approve & Send Invite"}
-                        </Button>
-                      )}
-                      {req.status === "pending" && (
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => void handleRejectRequest(req._id)}
-                        >
-                          <X className="size-3.5" />
-                          Reject
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })
-          )}
+                          <div className="flex flex-wrap gap-2">
+                            {req.status === "pending" && (
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  setCreateUserPrefill({
+                                    email: req.email,
+                                    name: req.name,
+                                    requestId: req._id,
+                                  });
+                                  setCreateUserOpen(true);
+                                }}
+                              >
+                                <UserPlus className="size-3.5" />
+                                Create Setup Link
+                              </Button>
+                            )}
+                            {!isInviteUsed && (
+                              <Button
+                                variant={req.status === "pending"
+                                  ? "outline"
+                                  : "default"}
+                                size="sm"
+                                onClick={() => openApproveDialog(req)}
+                              >
+                                <Check className="size-3.5" />
+                                {req.status === "approved"
+                                  ? "Resend Setup Link"
+                                  : "Approve & Send Invite"}
+                              </Button>
+                            )}
+                            {req.status === "pending" && (
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => void handleRejectRequest(req._id)}
+                              >
+                                <X className="size-3.5" />
+                                Reject
+                              </Button>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })
+                )}
         </div>
       )}
 
       {/* Tab: Pending Posts */}
       {tab === "pending" && (
         <div className="space-y-4">
-          {allPosts === undefined ? (
-            <div className="flex justify-center py-12 text-muted-foreground">
-              <Loader2 className="size-5 animate-spin" />
-            </div>
-          ) : pendingPosts.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                No blog posts are waiting for review.
-              </CardContent>
-            </Card>
-          ) : (
-            pendingPosts.map(post => (
-              <Card key={post._id}>
-                <CardHeader>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-xl">{post.title}</CardTitle>
-                      <CardDescription>
-                        By
-                        {" "}
-                        {post.authorName ?? "Unknown"}
-                        {" "}
-                        ·
-                        {" "}
-                        {new Date(post._creationTime).toLocaleDateString("en-US")}
-                      </CardDescription>
-                    </div>
-                    <PostStatusBadge status={post.status} />
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {post.body}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => void handleApprovePost(post._id)}>
-                      <Check className="size-3.5" />
-                      Approve & Publish
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => {
-                        setDiscardTarget(post);
-                        setDiscardNote("");
-                      }}
-                    >
-                      <X className="size-3.5" />
-                      Discard
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditPost(post)}
-                    >
-                      <Pencil className="size-3.5" />
-                      Edit
-                    </Button>
-                    <Link
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                      href={`/blog/${post._id}`}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      Preview
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
+          {allPosts === undefined
+            ? (
+                <div className="flex justify-center py-12 text-muted-foreground">
+                  <Loader2 className="size-5 animate-spin" />
+                </div>
+              )
+            : pendingPosts.length === 0
+              ? (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No blog posts are waiting for review.
+                    </CardContent>
+                  </Card>
+                )
+              : (
+                  pendingPosts.map(post => (
+                    <Card key={post._id}>
+                      <CardHeader>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <CardTitle className="text-xl">{post.title}</CardTitle>
+                            <CardDescription>
+                              By
+                              {" "}
+                              {post.authorName ?? "Unknown"}
+                              {" "}
+                              ·
+                              {" "}
+                              {new Date(post._creationTime).toLocaleDateString("en-US")}
+                            </CardDescription>
+                          </div>
+                          <PostStatusBadge status={post.status} />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <p className="line-clamp-4 text-sm whitespace-pre-wrap text-muted-foreground">
+                          {post.body}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" onClick={() => void handleApprovePost(post._id)}>
+                            <Check className="size-3.5" />
+                            Approve & Publish
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              setDiscardTarget(post);
+                              setDiscardNote("");
+                            }}
+                          >
+                            <X className="size-3.5" />
+                            Discard
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEditPost(post)}
+                          >
+                            <Pencil className="size-3.5" />
+                            Edit
+                          </Button>
+                          <Link
+                            className={buttonVariants({ variant: "outline", size: "sm" })}
+                            href={`/blog/${post._id}`}
+                          >
+                            <ExternalLink className="size-3.5" />
+                            Preview
+                          </Link>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
         </div>
       )}
 
       {/* Tab: All Posts */}
       {tab === "posts" && (
         <div className="space-y-4">
-          {allPosts === undefined ? (
-            <div className="flex justify-center py-12 text-muted-foreground">
-              <Loader2 className="size-5 animate-spin" />
-            </div>
-          ) : allPosts.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                No posts found.
-              </CardContent>
-            </Card>
-          ) : (
-            allPosts.map(post => (
-              <Card key={post._id}>
-                <CardHeader>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-lg">{post.title}</CardTitle>
-                      <CardDescription>
-                        By
-                        {" "}
-                        {post.authorName ?? "Unknown"}
-                        {" "}
-                        ·
-                        {" "}
-                        {new Date(post._creationTime).toLocaleDateString("en-US")}
-                      </CardDescription>
-                    </div>
-                    <PostStatusBadge status={post.status} />
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {post.body}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                      href={`/blog/${post._id}`}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      View
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditPost(post)}
-                    >
-                      <Pencil className="size-3.5" />
-                      Edit
-                    </Button>
-                    {post.status !== "published" && (
-                      <Button
-                        size="sm"
-                        onClick={() => void handleApprovePost(post._id)}
-                      >
-                        <Check className="size-3.5" />
-                        Publish
-                      </Button>
-                    )}
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => void handleDeletePost(post._id)}
-                    >
-                      <Trash2 className="size-3.5" />
-                      Delete
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
+          {allPosts === undefined
+            ? (
+                <div className="flex justify-center py-12 text-muted-foreground">
+                  <Loader2 className="size-5 animate-spin" />
+                </div>
+              )
+            : allPosts.length === 0
+              ? (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No posts found.
+                    </CardContent>
+                  </Card>
+                )
+              : (
+                  allPosts.map(post => (
+                    <Card key={post._id}>
+                      <CardHeader>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <CardTitle className="text-lg">{post.title}</CardTitle>
+                            <CardDescription>
+                              By
+                              {" "}
+                              {post.authorName ?? "Unknown"}
+                              {" "}
+                              ·
+                              {" "}
+                              {new Date(post._creationTime).toLocaleDateString("en-US")}
+                            </CardDescription>
+                          </div>
+                          <PostStatusBadge status={post.status} />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <p className="line-clamp-2 text-sm text-muted-foreground">
+                          {post.body}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <Link
+                            className={buttonVariants({ variant: "outline", size: "sm" })}
+                            href={`/blog/${post._id}`}
+                          >
+                            <ExternalLink className="size-3.5" />
+                            View
+                          </Link>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEditPost(post)}
+                          >
+                            <Pencil className="size-3.5" />
+                            Edit
+                          </Button>
+                          {post.status !== "published" && (
+                            <Button
+                              size="sm"
+                              onClick={() => void handleApprovePost(post._id)}
+                            >
+                              <Check className="size-3.5" />
+                              Publish
+                            </Button>
+                          )}
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => void handleDeletePost(post._id)}
+                          >
+                            <Trash2 className="size-3.5" />
+                            Delete
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
         </div>
       )}
 
@@ -714,102 +790,109 @@ export default function AdminDashboardPage() {
               Invite User
             </Button>
           </div>
-          {users === undefined ? (
-            <div className="flex justify-center py-12 text-muted-foreground">
-              <Loader2 className="size-5 animate-spin" />
-            </div>
-          ) : users.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                No user profiles synced yet.
-              </CardContent>
-            </Card>
-          ) : (
-            users.map((user) => {
-              const isSelf = user.userId === profile?.userId;
-              return (
-                <Card key={user._id}>
-                  <CardHeader>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <CardTitle className="text-lg">{user.name}</CardTitle>
-                          <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-                            {user.role}
-                          </Badge>
-                          {user.isSuspended && (
-                            <Badge variant="destructive">Suspended</Badge>
-                          )}
-                          {isSelf && <Badge variant="outline">You</Badge>}
-                        </div>
-                        <CardDescription>
-                          {user.email}
-                          {" "}
-                          ·
-                          {" "}
-                          {user.postCount}
-                          {" "}
-                          posts (
-                          {user.publishedPostCount}
-                          {" "}
-                          published) ·
-                          {" "}
-                          {user.commentCount}
-                          {" "}
-                          comments
-                        </CardDescription>
-                      </div>
+          {users === undefined
+            ? (
+                <div className="flex justify-center py-12 text-muted-foreground">
+                  <Loader2 className="size-5 animate-spin" />
+                </div>
+              )
+            : users.length === 0
+              ? (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No user profiles synced yet.
+                    </CardContent>
+                  </Card>
+                )
+              : (
+                  users.map((user) => {
+                    const isSelf = user.userId === profile?.userId;
+                    return (
+                      <Card key={user._id}>
+                        <CardHeader>
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <CardTitle className="text-lg">{user.name}</CardTitle>
+                                <Badge variant={user.role === "admin"
+                                  ? "default"
+                                  : "secondary"}
+                                >
+                                  {user.role}
+                                </Badge>
+                                {user.isSuspended && (
+                                  <Badge variant="destructive">Suspended</Badge>
+                                )}
+                                {isSelf && <Badge variant="outline">You</Badge>}
+                              </div>
+                              <CardDescription>
+                                {user.email}
+                                {" "}
+                                ·
+                                {" "}
+                                {user.postCount}
+                                {" "}
+                                posts (
+                                {user.publishedPostCount}
+                                {" "}
+                                published) ·
+                                {" "}
+                                {user.commentCount}
+                                {" "}
+                                comments
+                              </CardDescription>
+                            </div>
 
-                      {!isSelf && (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              void handleToggleSuspension(user.userId, !user.isSuspended)}
-                          >
-                            {user.isSuspended ? "Unsuspend" : "Suspend"}
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => setDeleteTarget(user)}
-                          >
-                            <Trash2 className="size-3.5" />
-                            Delete User
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {([
-                        ["canCreatePost", "Write Blogs"],
-                        ["canComment", "Comment"],
-                        ["canEditOwnPost", "Edit Own Posts"],
-                        ["canDeleteOwnPost", "Delete Own Posts"],
-                      ] as const).map(([key, label]) => (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between rounded-lg border px-3 py-2"
-                        >
-                          <span className="text-sm font-medium">{label}</span>
-                          <Switch
-                            checked={user[key]}
-                            disabled={isSelf}
-                            aria-label={`${label} for ${user.name}`}
-                            onCheckedChange={checked =>
-                              void handleTogglePermission(user, key, checked)}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })
-          )}
+                            {!isSelf && (
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    void handleToggleSuspension(user.userId, !user.isSuspended)}
+                                >
+                                  {user.isSuspended ? "Unsuspend" : "Suspend"}
+                                </Button>
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => setDeleteTarget(user)}
+                                >
+                                  <Trash2 className="size-3.5" />
+                                  Delete User
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            {([
+                              ["canCreatePost", "Write Blogs"],
+                              ["canComment", "Comment"],
+                              ["canEditOwnPost", "Edit Own Posts"],
+                              ["canDeleteOwnPost", "Delete Own Posts"],
+                            ] as const).map(([key, label]) => (
+                              <div
+                                key={key}
+                                className="flex items-center justify-between rounded-lg border px-3 py-2"
+                              >
+                                <span className="text-sm font-medium">{label}</span>
+                                <Switch
+                                  checked={user[key]}
+                                  disabled={isSelf}
+                                  aria-label={`${label} for ${user.name}`}
+                                  onCheckedChange={checked =>
+                                    void handleTogglePermission(user, key, checked)}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })
+                )}
         </div>
       )}
 
@@ -824,82 +907,84 @@ export default function AdminDashboardPage() {
             : undefined
         }
       >
-        {generatedSetupUrl ? (
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              The invite email has been queued via Resend (or logged to Convex console in dev mode). You can also copy the setup link directly:
-            </p>
-            <div className="flex items-center gap-2">
-              <Input readOnly value={generatedSetupUrl} className="text-xs" />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => {
-                  void navigator.clipboard.writeText(generatedSetupUrl);
-                  toast.success("Setup link copied");
-                }}
-              >
-                <Copy className="size-4" />
-              </Button>
-            </div>
-            <div className="flex justify-end">
-              <Button onClick={() => setApproveTarget(null)}>Done</Button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <Field>
-              <FieldLabel htmlFor="expiry-select">Setup Link Expiry</FieldLabel>
-              <select
-                id="expiry-select"
-                value={expiryMinutes}
-                onChange={e => setExpiryMinutes(Number(e.target.value))}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {EXPIRY_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Initial Permissions</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {([
-                  ["canCreatePost", "Write Blogs"],
-                  ["canComment", "Comment"],
-                  ["canEditOwnPost", "Edit Own Posts"],
-                  ["canDeleteOwnPost", "Delete Own Posts"],
-                ] as const).map(([key, label]) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between rounded-lg border px-3 py-2"
+        {generatedSetupUrl
+          ? (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  The invite email has been queued via Resend (or logged to Convex console in dev mode). You can also copy the setup link directly:
+                </p>
+                <div className="flex items-center gap-2">
+                  <Input readOnly value={generatedSetupUrl} className="text-xs" />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(generatedSetupUrl);
+                      toast.success("Setup link copied");
+                    }}
                   >
-                    <span className="text-sm">{label}</span>
-                    <Switch
-                      checked={invitePermissions[key]}
-                      aria-label={label}
-                      onCheckedChange={checked =>
-                        setInvitePermissions(prev => ({ ...prev, [key]: checked }))}
-                    />
-                  </div>
-                ))}
+                    <Copy className="size-4" />
+                  </Button>
+                </div>
+                <div className="flex justify-end">
+                  <Button onClick={() => setApproveTarget(null)}>Done</Button>
+                </div>
               </div>
-            </div>
+            )
+          : (
+              <div className="space-y-5">
+                <Field>
+                  <FieldLabel htmlFor="expiry-select">Setup Link Expiry</FieldLabel>
+                  <select
+                    id="expiry-select"
+                    value={expiryMinutes}
+                    onChange={e => setExpiryMinutes(Number(e.target.value))}
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {EXPIRY_OPTIONS.map(opt => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
 
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setApproveTarget(null)}>
-                Cancel
-              </Button>
-              <Button disabled={submitting} onClick={() => void handleConfirmApprove()}>
-                {submitting && <Loader2 className="size-4 animate-spin" />}
-                Send Invite Link
-              </Button>
-            </div>
-          </div>
-        )}
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Initial Permissions</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {([
+                      ["canCreatePost", "Write Blogs"],
+                      ["canComment", "Comment"],
+                      ["canEditOwnPost", "Edit Own Posts"],
+                      ["canDeleteOwnPost", "Delete Own Posts"],
+                    ] as const).map(([key, label]) => (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between rounded-lg border px-3 py-2"
+                      >
+                        <span className="text-sm">{label}</span>
+                        <Switch
+                          checked={invitePermissions[key]}
+                          aria-label={label}
+                          onCheckedChange={checked =>
+                            setInvitePermissions(prev => ({ ...prev, [key]: checked }))}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setApproveTarget(null)}>
+                    Cancel
+                  </Button>
+                  <Button disabled={submitting} onClick={() => void handleConfirmApprove()}>
+                    {submitting && <Loader2 className="size-4 animate-spin" />}
+                    Send Invite Link
+                  </Button>
+                </div>
+              </div>
+            )}
       </Dialog>
 
       {/* Dialog: Discard Post */}
@@ -972,7 +1057,7 @@ export default function AdminDashboardPage() {
                 setEditStatus(
                   e.target.value as "pending" | "published" | "discarded",
                 )}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <option value="pending">Pending</option>
               <option value="published">Published</option>

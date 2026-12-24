@@ -15,7 +15,9 @@ export function NotificationsBell() {
   const unreadCount = useQuery(api.notifications.getUnreadCount) ?? 0;
   const notifications = useQuery(
     api.notifications.getMyNotifications,
-    open ? { limit: 20 } : "skip",
+    open
+      ? { limit: 20 }
+      : "skip",
   );
 
   const markAsRead = useMutation(api.notifications.markAsRead);
@@ -51,7 +53,9 @@ export function NotificationsBell() {
         <Bell className="size-4" />
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
+            {unreadCount > 9
+              ? "9+"
+              : unreadCount}
           </span>
         )}
       </Button>
@@ -73,49 +77,53 @@ export function NotificationsBell() {
           </div>
 
           <div className="max-h-80 overflow-y-auto">
-            {notifications === undefined ? (
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-                Loading...
-              </p>
-            ) : notifications.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-                No notifications yet.
-              </p>
-            ) : (
-              <ul className="divide-y">
-                {notifications.map(item => (
-                  <li
-                    key={item._id}
-                    className={`px-4 py-3 text-sm transition-colors ${
-                      item.read ? "bg-card" : "bg-primary/5"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      className="w-full text-left"
-                      onClick={() => {
-                        if (!item.read) {
-                          void markAsRead({ notificationId: item._id });
-                        }
-                      }}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="font-medium">{item.title}</p>
-                        {!item.read && (
-                          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {item.message}
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground/80">
-                        {new Date(item.createdAt).toLocaleString("en-US")}
-                      </p>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {notifications === undefined
+              ? (
+                  <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+                    Loading...
+                  </p>
+                )
+              : notifications.length === 0
+                ? (
+                    <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+                      No notifications yet.
+                    </p>
+                  )
+                : (
+                    <ul className="divide-y">
+                      {notifications.map(item => (
+                        <li
+                          key={item._id}
+                          className={`px-4 py-3 text-sm transition-colors ${
+                            item.read ? "bg-card" : "bg-primary/5"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            className="w-full text-left"
+                            onClick={() => {
+                              if (!item.read) {
+                                void markAsRead({ notificationId: item._id });
+                              }
+                            }}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-medium">{item.title}</p>
+                              {!item.read && (
+                                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {item.message}
+                            </p>
+                            <p className="mt-1 text-[11px] text-muted-foreground/80">
+                              {new Date(item.createdAt).toLocaleString("en-US")}
+                            </p>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
           </div>
 
           <div className="border-t px-4 py-2 text-center">
