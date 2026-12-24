@@ -3,47 +3,46 @@ import type { GenericCtx } from "@convex-dev/better-auth";
 import { createClient } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth/minimal";
-
-import type { DataModel } from "./_generated/dataModel";
-
 import { components } from "./_generated/api";
-import { query } from "./_generated/server";
+import type { DataModel } from "./_generated/dataModel";
+import { env, query } from "./_generated/server";
 import authConfig from "./auth.config";
 
-const siteUrl = process.env.SITE_URL!;
+const siteUrl = env.SITE_URL;
 
-// The component client has methods needed for integrating Convex with Better Auth,
-// as well as helper methods for general use.
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
-export function createAuth(ctx: GenericCtx<DataModel>) {
-  return betterAuth({
-    baseURL: siteUrl,
-    trustedOrigins: [
-      ...(siteUrl
-        ? [siteUrl]
-        : []),
-      "https://vg-software-nextjs-blog.vercel.app",
-      "https://vg-software-nextjs-blog-*.vercel.app",
-    ],
-    database: authComponent.adapter(ctx),
-    // Configure simple, non-verified email/password to get started
-    emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: false,
-    },
-    plugins: [
-      // The Convex plugin is required for Convex compatibility
-      convex({ authConfig }),
-    ],
-  });
+function buildAuthOptions(ctx: GenericCtx<DataModel>, allowSignUp: boolean) {
+	return betterAuth({
+		baseURL: siteUrl,
+		trustedOrigins: [
+			...(siteUrl ? [siteUrl] : []),
+			"https://vg-software-nextjs-blog.vercel.app",
+			"https://vg-software-nextjs-blog-*.vercel.app",
+		],
+		database: authComponent.adapter(ctx),
+		emailAndPassword: {
+			enabled: true,
+			requireEmailVerification: false,
+			disableSignUp: !allowSignUp,
+		},
+		plugins: [convex({ authConfig })],
+	});
 }
 
-// Example function for getting the current user
-// Feel free to edit, omit, etc.
+// Public auth instance — public sign-up is disabled; accounts require admin invite.
+export function createAuth(ctx: GenericCtx<DataModel>) {
+	return buildAuthOptions(ctx, false);
+}
+
+// Internal-only auth instance used exclusively by verified invite setup flow.
+export function createAuthForInvite(ctx: GenericCtx<DataModel>) {
+	return buildAuthOptions(ctx, true);
+}
+
 export const getCurrentUser = query({
-  args: {},
-  handler: async (ctx) => {
-    return authComponent.getAuthUser(ctx);
-  },
+	args: {},
+	handler: async (ctx) => {
+		return authComponent.safeGetAuthUser(ctx);
+	},
 });

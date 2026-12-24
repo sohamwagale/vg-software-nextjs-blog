@@ -1,19 +1,16 @@
-import type { Metadata } from "next";
-
 import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-
-import type { Id } from "@/convex/_generated/dataModel";
-
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CommentSection } from "@/components/web/comments-section";
 import { PostPresence } from "@/components/web/post-presence";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { getToken } from "@/lib/auth-server";
 
 type PostIdRouteProps = {
@@ -45,9 +42,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.body,
-    authors: [
-      { name: "Jan marshal" },
-    ],
+    authors: [{ name: post.authorName ?? "NextPro Author" }],
   };
 }
 
@@ -57,38 +52,67 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
   const token = await getToken();
 
   const [post, preloadedComments, userId] = await Promise.all([
-    await fetchQuery(api.posts.getPostById, { postId }),
-    await preloadQuery(api.comments.getCommentsByPostId, {
+    fetchQuery(api.posts.getPostById, { postId }, token ? { token } : undefined),
+    preloadQuery(api.comments.getCommentsByPostId, {
       postId,
     }),
-    await fetchQuery(api.presence.getUserId, {}, { token }),
+    token ? fetchQuery(api.presence.getUserId, {}, { token }) : Promise.resolve(null),
   ]);
-
-  if (!userId) {
-    return redirect("/auth/login");
-  }
 
   if (!post) {
     return (
-      <div>
-        <h1 className="text-6xl font-extrabold text-red-500 p-20">
-          No post found
+      <div className="py-20 text-center">
+        <h1 className="text-4xl font-extrabold text-foreground">
+          Post not found
         </h1>
+        <p className="mt-3 text-muted-foreground">
+          This blog post may not exist or has not been approved for public viewing yet.
+        </p>
+        <Link
+          className={buttonVariants({ variant: "outline", className: "mt-6" })}
+          href="/blog"
+        >
+          <ArrowLeft className="size-4" />
+          Back to blog
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 animate-in fade-in druation-500 relative">
-      <Link
-        className={buttonVariants({ variant: "outline", className: "mb-4" })}
-        href="/blog"
-      >
-        <ArrowLeft className="size-4" />
-        Back to blog
-      </Link>
+    <div className="relative mx-auto max-w-3xl animate-in px-4 py-8 duration-500 fade-in">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          href="/blog"
+        >
+          <ArrowLeft className="size-4" />
+          Back to blog
+        </Link>
 
-      <div className="relative w-full h-[400px] mb-8 rounded-xl overflow-hidden shadow-sm">
+        {!userId && (
+          <Link className={buttonVariants({ size: "sm" })} href="/request-account">
+            Request an Account
+          </Link>
+        )}
+      </div>
+
+      {post.status !== "published" && (
+        <div className="mb-6 flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          <span>
+            This post is currently
+            {" "}
+            <strong className="capitalize">{post.status}</strong>
+            {" "}
+            and is not visible to the public.
+          </span>
+          <Badge variant={post.status === "pending" ? "warning" : "destructive"}>
+            {post.status}
+          </Badge>
+        </div>
+      )}
+
+      <div className="relative mb-8 h-100 w-full overflow-hidden rounded-xl shadow-sm">
         <Image
           src={
             post.imageUrl
@@ -96,16 +120,23 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
           }
           alt={post.title}
           fill
-          className="object-cover hover:scale-105 transition-transform duration-500"
+          className="object-cover transition-transform duration-500 hover:scale-105"
         />
       </div>
 
-      <div className="space-y-4 flex flex-col">
+      <div className="flex flex-col space-y-4">
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           {post.title}
         </h1>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          {post.authorName && (
+            <p className="text-sm font-medium text-foreground">
+              By
+              {" "}
+              {post.authorName}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             Posted on:
             {" "}
@@ -117,7 +148,7 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
 
       <Separator className="my-8" />
 
-      <p className="text-lg leading-relaxed text-foreground/90 whitespace-pre-wrap">
+      <p className="text-lg leading-relaxed whitespace-pre-wrap text-foreground/90">
         {post.body}
       </p>
 
