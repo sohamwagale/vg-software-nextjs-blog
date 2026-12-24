@@ -1,43 +1,54 @@
-import { createClient, type GenericCtx } from "@convex-dev/better-auth";
+import type { GenericCtx } from "@convex-dev/better-auth";
+
+import { createClient } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
-import { components } from "./_generated/api";
-import { DataModel } from "./_generated/dataModel";
-import { query } from "./_generated/server";
 import { betterAuth } from "better-auth/minimal";
+
+import type { DataModel } from "./_generated/dataModel";
+
+import { components } from "./_generated/api";
+import { env, query } from "./_generated/server";
 import authConfig from "./auth.config";
 
-const siteUrl = process.env.SITE_URL!;
+const siteUrl = env.SITE_URL;
 
-// The component client has methods needed for integrating Convex with Better Auth,
-// as well as helper methods for general use.
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
-export const createAuth = (ctx: GenericCtx<DataModel>) => {
+function buildAuthOptions(ctx: GenericCtx<DataModel>, allowSignUp: boolean) {
   return betterAuth({
     baseURL: siteUrl,
     trustedOrigins: [
-      ...(siteUrl ? [siteUrl] : []),
+      ...(siteUrl
+        ? [siteUrl]
+        : []),
       "https://vg-software-nextjs-blog.vercel.app",
       "https://vg-software-nextjs-blog-*.vercel.app",
     ],
     database: authComponent.adapter(ctx),
-    // Configure simple, non-verified email/password to get started
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
+      disableSignUp: !allowSignUp,
     },
     plugins: [
-      // The Convex plugin is required for Convex compatibility
       convex({ authConfig }),
     ],
-  })
+  });
 }
 
-// Example function for getting the current user
-// Feel free to edit, omit, etc.
+// Public auth instance — public sign-up is disabled; accounts require admin invite.
+export function createAuth(ctx: GenericCtx<DataModel>) {
+  return buildAuthOptions(ctx, false);
+}
+
+// Internal-only auth instance used exclusively by verified invite setup flow.
+export function createAuthForInvite(ctx: GenericCtx<DataModel>) {
+  return buildAuthOptions(ctx, true);
+}
+
 export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
-    return authComponent.getAuthUser(ctx);
+    return authComponent.safeGetAuthUser(ctx);
   },
 });

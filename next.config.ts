@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     serverActions: {
-      bodySizeLimit: "5mb",
+      bodySizeLimit: "20mb",
     },
   },
   cacheComponents: true,
@@ -27,6 +27,16 @@ const nextConfig: NextConfig = {
         port: "3210",
       },
       {
+        hostname: "127.0.0.1",
+        protocol: "http",
+        port: "9000",
+      },
+      {
+        hostname: "localhost",
+        protocol: "http",
+        port: "9000",
+      },
+      {
         hostname: "images.unsplash.com",
         protocol: "https",
         port: "",
@@ -46,4 +56,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-

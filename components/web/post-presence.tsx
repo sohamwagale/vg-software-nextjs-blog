@@ -1,15 +1,17 @@
 "use client";
 
-import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
-import usePresence from "@convex-dev/presence/react";
 import FacePile from "@convex-dev/presence/facepile";
+import usePresence from "@convex-dev/presence/react";
 import { useConvexAuth } from "convex/react";
 
-interface iAppProps {
+import type { Id } from "@/convex/_generated/dataModel";
+
+import { api } from "@/convex/_generated/api";
+
+type iAppProps = {
   roomId: Id<"posts">;
   userId: string;
-}
+};
 
 export function PostPresence({ roomId, userId }: iAppProps) {
   const { isAuthenticated } = useConvexAuth();
@@ -30,7 +32,7 @@ function PostPresenceContent({ roomId, userId }: iAppProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs tracking-wide text-muted-foreground uppercase">
         Viewing now
       </p>
       <div className="text-black">

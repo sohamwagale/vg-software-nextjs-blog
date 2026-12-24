@@ -1,5 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
 import { getSessionCookie } from "better-auth/cookies";
+import { NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
@@ -15,5 +17,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/blog", "/create"], // Specify the routes the proxy applies to
+  matcher: [
+    "/create",
+    "/my-posts",
+    "/profile",
+    "/admin",
+  ], // Specify the routes the proxy applies to
 };
